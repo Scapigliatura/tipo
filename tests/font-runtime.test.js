@@ -43,3 +43,23 @@ test('remove', async () => {
   rt.remove('s');
   assert.equal(rt.metricsFor('s', null), null);
 });
+
+test('FontFace rifiutato in archivio non blocca l\'avvio', async () => {
+  const rt = createFontRuntime([rec('s', FIXTURES.ttf), rec('v', FIXTURES.woff2var)], parseFont, async (fam) => { if (fam === 'tipo-s') throw new Error('WebKit rejected'); });
+  await rt.ready;
+  assert.equal(rt.familyFor('s'), null);
+  assert.equal(rt.familyFor('v'), 'tipo-v');
+});
+test('metricsFor riporta il wght usato per la misura', async () => {
+  const rt = createFontRuntime([rec('v', FIXTURES.woff2var), rec('s', FIXTURES.ttf)], parseFont, noop);
+  await rt.ready;
+  assert.equal(rt.metricsFor('v', null).wght, 400);
+  assert.equal(rt.metricsFor('v', 700).wght, 700);
+  assert.equal(rt.metricsFor('s', null).wght, null);
+});
+test('missingFor', async () => {
+  const rt = createFontRuntime([rec('v', FIXTURES.woff2var)], parseFont, noop);
+  await rt.ready;
+  assert.deepEqual(rt.missingFor('v', 'AЖ'), ['Ж']);
+  assert.deepEqual(rt.missingFor('x', 'AЖ'), []);
+});

@@ -1,5 +1,5 @@
 // Font caricati dall'utente: registrazione, metriche per istanza, pannello di gestione.
-import { parseFont, capHeightUnits, FontError } from '../font-metrics.js';
+import { parseFont, capHeightUnits, missingChars, FontError } from '../font-metrics.js';
 import { put, getAll, del, markChanged, newId } from '../db.js';
 
 async function defaultRegister(family, bytes) {
@@ -15,15 +15,16 @@ export function createFontRuntime(records, parse = parseFont, registerFace = def
   const cache = new Map();
 
   async function load(rec, strict) {
-    let info;
+    let info, face;
     try {
       info = parse(new Uint8Array(rec.bytes));
       capHeightUnits(info.font); // un font senza cap height determinabile non si può usare
+      face = await registerFace(`tipo-${rec.id}`, rec.bytes);
     } catch (e) {
+      // All'avvio un font illeggibile si salta: non deve impedire di usare l'app e i backup.
       if (strict) throw e instanceof FontError ? e : new FontError('Formato non supportato o file danneggiato');
       return;
     }
-    const face = await registerFace(`tipo-${rec.id}`, rec.bytes);
     infoById.set(rec.id, info);
     faces.set(rec.id, face);
   }
@@ -42,6 +43,10 @@ export function createFontRuntime(records, parse = parseFont, registerFace = def
       for (const k of cache.keys()) if (k.startsWith(`${id}|`)) cache.delete(k);
     },
     familyFor: (id) => (id != null && infoById.has(id) ? `tipo-${id}` : null),
+    missingFor(id, text) {
+      const info = id != null && infoById.get(id);
+      return info ? missingChars(info.font, text) : [];
+    },
     labelFor(id) {
       const info = id != null && infoById.get(id);
       return info ? `${info.family} ${info.style}`.trim() : null;
@@ -53,7 +58,7 @@ export function createFontRuntime(records, parse = parseFont, registerFace = def
       const key = `${id}|${w}`;
       if (!cache.has(key)) {
         const c = capHeightUnits(info.font, w ?? undefined);
-        cache.set(key, { capUnits: c.units, unitsPerEm: info.unitsPerEm, mismatch: c.mismatch, variable: Boolean(info.wghtAxis) });
+        cache.set(key, { capUnits: c.units, unitsPerEm: info.unitsPerEm, mismatch: c.mismatch, variable: Boolean(info.wghtAxis), wght: w });
       }
       return cache.get(key);
     },
@@ -69,7 +74,8 @@ const el = (tag, props = {}, ...children) => {
 export function mountFontsPanel(root, store, runtime, db, { onFontsChanged, toast } = {}) {
   let records = [];
   let confirming = null;
-  const input = el('input', { type: 'file', accept: '.otf,.ttf,.woff,.woff2', multiple: true, hidden: true });
+  // Nessun filtro `accept`: su iOS il filtro per estensione può nascondere i .woff/.woff2. Il file viene comunque verificato.
+  const input = el('input', { type: 'file', multiple: true, hidden: true });
   const error = el('p', { className: 'err', hidden: true });
 
   async function upload(files) {
@@ -130,7 +136,7 @@ export function mountFontsPanel(root, store, runtime, db, { onFontsChanged, toas
       const li = el('li', { className: 'item' });
       li.setAttribute('aria-current', String(r.id === s.fontId));
       const info = runtime.infoById.get(r.id);
-      const name = el('button', { className: 'name' }, `${r.family}`, el('small', {}, info.wghtAxis ? `variabile ${info.wghtAxis.min}–${info.wghtAxis.max}` : `${r.style || 'Regular'} · ${r.weightClass}`));
+      const name = el('button', { className: 'name' }, info.family, el('small', {}, info.wghtAxis ? `variabile ${info.wghtAxis.min}–${info.wghtAxis.max}` : `${info.style || 'Regular'} · ${info.weightClass}`));
       name.addEventListener('click', () => store.set({ fontId: r.id, wght: info.wghtAxis ? info.wghtAxis.default : null }));
       const x = el('button', { className: 'mini', textContent: 'Elimina' });
       x.setAttribute('aria-label', `Elimina ${r.family} ${r.style}`);

@@ -1,5 +1,6 @@
-// Cache offline di Tipo. Incrementare VERSION a ogni rilascio.
-const VERSION = 'tipo-v1';
+// Cache offline di Tipo. Incrementare VERSION a ogni rilascio: il nuovo service worker
+// scarica tutti i file in una cache nuova e la sostituisce in blocco, così i moduli non si mescolano.
+const VERSION = 'tipo-v2';
 const FILES = [
   './',
   './index.html',
@@ -42,19 +43,10 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Cache-first; in background aggiorna la copia in cache quando c'è rete.
+// Solo dalla cache versionata; ciò che non è in elenco va in rete senza essere salvato.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.open(VERSION).then(async (cache) => {
-      const cached = await cache.match(e.request, { ignoreSearch: true });
-      const network = fetch(e.request)
-        .then((res) => {
-          if (res.ok && new URL(e.request.url).origin === location.origin) cache.put(e.request, res.clone());
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    }),
+    caches.open(VERSION).then(async (cache) => (await cache.match(e.request, { ignoreSearch: true })) || fetch(e.request)),
   );
 });

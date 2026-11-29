@@ -8,6 +8,7 @@ export function mountPreview(el, store, fonts, images = NO_IMAGES) {
   const sign = el.querySelector('#sign');
   const img = el.querySelector('#crop');
   const over = document.querySelector('#over');
+  const missingEl = document.querySelector('#missing');
 
   function placeholder(text) {
     sign.hidden = false; img.hidden = true;
@@ -18,6 +19,7 @@ export function mountPreview(el, store, fonts, images = NO_IMAGES) {
 
   function refresh() {
     const s = store.get();
+    let missing = [];
     el.style.background = s.bg;
     document.body.style.background = s.bg;
     const content = previewContent(s);
@@ -46,12 +48,16 @@ export function mountPreview(el, store, fonts, images = NO_IMAGES) {
           letterSpacing: `${t.letterSpacingEm}em`,
           lineHeight: `${t.lineHeightPx}px`,
           color: s.fg,
-          fontVariationSettings: s.wght != null && m.variable ? `'wght' ${s.wght}` : 'normal',
+          // Sempre lo stesso wght usato per misurare la H (anche quando lo stato non ne ha uno).
+          fontVariationSettings: m.variable ? `'wght' ${m.wght}` : 'normal',
           fontWeight: 'normal',
         });
         sign.textContent = content.text;
+        missing = fonts.missingFor ? fonts.missingFor(s.fontId, content.text) : [];
       }
     }
+    missingEl.textContent = missing.length ? `Caratteri non presenti nel font: ${missing.join(' ')}` : '';
+    missingEl.hidden = missing.length === 0;
     requestAnimationFrame(() => {
       const tooBig = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
       over.classList.toggle('on', tooBig);

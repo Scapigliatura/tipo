@@ -19,6 +19,7 @@
   <img id="crop" alt="Riga dell'immagine a grandezza reale" hidden>
 </main>
 <div id="over" role="status">Non entra tutto nello schermo</div>
+<div id="missing" role="status" hidden></div>
 <canvas id="ruler" aria-hidden="true"></canvas>
 <div id="warnings" aria-live="polite"></div>
 
@@ -57,6 +58,10 @@
     <div class="colors">
       <label class="sw"><input type="color" id="fg" aria-label="Colore testo"><input type="text" id="fgx" aria-label="Colore testo, esadecimale" autocomplete="off"></label>
       <label class="sw"><input type="color" id="bg" aria-label="Colore sfondo"><input type="text" id="bgx" aria-label="Colore sfondo, esadecimale" autocomplete="off"></label>
+    </div>
+    <div class="grid3" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+      <button class="key" id="q-bw"><small>Rapido</small>Nero su bianco</button>
+      <button class="key" id="q-wb"><small>Rapido</small>Bianco su nero</button>
     </div>
     <div class="grid3">
       <button class="key" id="swap"><small>Colori</small>Inverti</button>

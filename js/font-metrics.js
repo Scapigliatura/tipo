@@ -13,6 +13,14 @@ const MSG_FORMAT = 'Formato non supportato o file danneggiato';
 const MSG_NO_CAP = 'Impossibile determinare la cap height di questo font';
 const CODE_H = 0x48;
 
+function nameOf(font, key) {
+  try {
+    return font.getName?.(key) || null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseFont(bytes) {
   let font;
   try {
@@ -25,8 +33,9 @@ export function parseFont(bytes) {
   const os2 = font['OS/2'] || {};
   const axis = font.variationAxes?.wght;
   return {
-    family: font.familyName || 'Senza nome',
-    style: font.subfamilyName || '',
+    // Famiglia tipografica (name ID 16/17) se presente: raggruppa i pesi delle famiglie statiche.
+    family: nameOf(font, 'preferredFamily') || font.familyName || 'Senza nome',
+    style: nameOf(font, 'preferredSubfamily') || font.subfamilyName || '',
     weightClass: os2.usWeightClass || 400,
     unitsPerEm: font.unitsPerEm,
     sCapHeight: os2.capHeight > 0 ? os2.capHeight : null,
@@ -50,4 +59,14 @@ export function capHeightUnits(font, wght) {
 
 export function fontSizePx(capCm, unitsPerEm, capUnits) {
   return (capCm * PX_PER_CM * unitsPerEm) / capUnits;
+}
+
+// Caratteri del testo che il font non contiene (verrebbero sostituiti da un font di sistema).
+export function missingChars(font, text) {
+  const out = [];
+  for (const ch of new Set(text)) {
+    if (/\s/.test(ch)) continue;
+    if (!font.hasGlyphForCodePoint(ch.codePointAt(0))) out.push(ch);
+  }
+  return out;
 }

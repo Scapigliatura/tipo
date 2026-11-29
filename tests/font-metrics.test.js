@@ -37,3 +37,18 @@ test('getVariation usato', () => {
   assert.deepEqual(got, { wght: 650 });
 });
 test('fontSizePx', () => assert.ok(Math.abs((fontSizePx(2.5, 1000, 700) * 700) / 1000 - 2.5 * PX_PER_CM) < 1e-9));
+
+// Fix finali dalla revisione
+import { fileURLToPath } from 'node:url';
+import { missingChars } from '../js/font-metrics.js';
+const blackOtf = fileURLToPath(new URL('../node_modules/source-sans/OTF/SourceSans3-Black.otf', import.meta.url));
+test('famiglia tipografica (name ID 16/17) per le famiglie statiche', () => {
+  const info = parseFont(readBytes(blackOtf));
+  assert.equal(info.family, 'Source Sans 3');
+  assert.equal(info.style, 'Black');
+});
+test('caratteri mancanti nel font', () => {
+  const info = parseFont(readBytes(FIXTURES.woff2var)); // Inter, sottoinsieme latino
+  assert.deepEqual(missingChars(info.font, 'SALDI Ж\n漢 Ж'), ['Ж', '漢']);
+  assert.deepEqual(missingChars(info.font, 'USCITA 30%'), []);
+});

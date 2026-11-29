@@ -38,15 +38,20 @@ export async function start() {
   const refreshWarnings = async () => {
     const meta = { firstUnexportedChangeAt: (await getMeta(db, 'firstUnexportedChangeAt')) ?? null };
     renderWarnings($('#warnings'), checkEnvironment(readEnv()), {
-      backupDue: needsBackupReminder(meta, Date.now()),
+      backupDue: !ctx.backupLater && needsBackupReminder(meta, Date.now()),
       onExport: ctx.onExport,
+      onLater: () => { ctx.backupLater = true; refreshWarnings(); },
     });
   };
   ctx.refreshWarnings = refreshWarnings;
 
   // Anteprima e drawer
   const previewEl = $('#preview');
-  ctx.preview = mountPreview(previewEl, store, { metricsFor: (...a) => ctx.fonts?.metricsFor(...a) ?? null, familyFor: (id) => ctx.fonts?.familyFor(id) ?? null }, {
+  ctx.preview = mountPreview(previewEl, store, {
+    metricsFor: (...a) => ctx.fonts?.metricsFor(...a) ?? null,
+    familyFor: (id) => ctx.fonts?.familyFor(id) ?? null,
+    missingFor: (id, t) => ctx.fonts?.missingFor(id, t) ?? [],
+  }, {
     urlFor: (id) => ctx.images?.urlFor(id) ?? null,
     sizeFor: (id) => ctx.images?.sizeFor(id) ?? null,
   });
@@ -88,7 +93,10 @@ export async function start() {
   await ctx.fonts.ready;
   const configureWeight = () => {
     const s = store.get();
-    const recs = ctx.fontsPanel.records();
+    // Famiglia e stile dai dati del font (name ID 16/17), non dal record salvato.
+    const recs = ctx.fontsPanel.records()
+      .filter((r) => ctx.fonts.infoById.has(r.id))
+      .map((r) => { const i = ctx.fonts.infoById.get(r.id); return { ...r, family: i.family, style: i.style, weightClass: i.weightClass }; });
     const sel = recs.find((r) => r.id === s.fontId) || null;
     const opt = weightOptions(sel, recs, ctx.fonts.infoById);
     weightList = null;
@@ -129,6 +137,8 @@ export async function start() {
   };
   bindColor('fg', $('#fg'), $('#fgx'));
   bindColor('bg', $('#bg'), $('#bgx'));
+  $('#q-bw').addEventListener('click', () => store.set({ fg: '#000000', bg: '#FFFFFF' }));
+  $('#q-wb').addEventListener('click', () => store.set({ fg: '#FFFFFF', bg: '#000000' }));
   $('#swap').addEventListener('click', () => { const s = store.get(); store.set({ fg: s.bg, bg: s.fg }); });
   $('#rul').addEventListener('click', () => { ctx.ruler = !ctx.ruler; drawer.close(); render(); });
 
@@ -183,6 +193,7 @@ export async function start() {
   ctx.presets = mountPresetsPanel($('#presets-panel'), store, db, ctx.fonts, {
     toast,
     onBackupDone: refreshWarnings,
+    openDrawer: () => drawer.open(),
     async onImported() {
       for (const r of await getAll(db, 'fonts')) {
         if (!ctx.fonts.infoById.has(r.id)) await ctx.fonts.add(r).catch(() => {});

@@ -30,6 +30,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 #over{position:fixed;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + var(--handle) + 10px);font-size:11px;padding:4px 8px;
   border-radius:4px;background:var(--ink);color:#fff;display:none;z-index:2}
 #over.on{display:block}
+#missing{position:fixed;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + var(--handle) + 40px);font-size:11px;
+  padding:6px 8px;border-radius:4px;background:var(--acc);color:#fff;z-index:2}
 #ruler{position:fixed;left:0;top:0;width:72px;height:calc(100% - var(--handle) - var(--sb));display:none;pointer-events:none;z-index:1}
 #ruler.on{display:block}
 

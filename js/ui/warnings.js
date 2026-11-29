@@ -13,9 +13,9 @@ export function readEnv() {
   };
 }
 
-export function renderWarnings(container, result, { backupDue = false, onExport } = {}) {
+export function renderWarnings(container, result, { backupDue = false, onExport, onLater } = {}) {
   container.replaceChildren();
-  const add = (text, soft, action) => {
+  const add = (text, soft, action, later) => {
     const el = document.createElement('div');
     el.className = soft ? 'warn soft' : 'warn';
     const span = document.createElement('span');
@@ -27,9 +27,16 @@ export function renderWarnings(container, result, { backupDue = false, onExport 
       b.addEventListener('click', action.run);
       el.append(b);
     }
+    if (later) {
+      const l = document.createElement('button');
+      l.textContent = 'Più tardi';
+      l.style.background = 'var(--alu-2)'; l.style.color = 'var(--ink)';
+      l.addEventListener('click', later);
+      el.append(l);
+    }
     container.append(el);
   };
   for (const r of result.reasons) add(r, false);
   if (!result.standalone) add(MSG_TAB, true);
-  if (backupDue) add(MSG_BACKUP, true, onExport ? { label: 'Esporta', run: onExport } : null);
+  if (backupDue) add(MSG_BACKUP, true, onExport ? { label: 'Esporta', run: onExport } : null, onLater);
 }

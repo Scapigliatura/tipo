@@ -5,18 +5,12 @@ import { serializeBackup, parseBackup, backupFileName, BackupError } from '../ba
 
 const h = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-export async function exportBackup(db, now) {
+// Il file si prepara prima: `navigator.share` va chiamato subito dentro un tocco, senza attese,
+// altrimenti iOS lo rifiuta (NotAllowedError) quando il backup è grande.
+export async function prepareBackupFile(db, now) {
   const [fonts, images, presets] = await Promise.all(['fonts', 'images', 'presets'].map((s) => getAll(db, s)));
   const text = await serializeBackup({ fonts, images, presets }, now);
-  const file = new File([text], backupFileName(now), { type: 'application/json' });
-  if (navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file], title: 'Backup di Tipo' });
-  } else {
-    const a = h('a', { href: URL.createObjectURL(file), download: file.name });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
-  await markExported(db, now);
+  return new File([text], backupFileName(now), { type: 'application/json' });
 }
 
 export async function importBackup(db, file) {
@@ -25,7 +19,7 @@ export async function importBackup(db, file) {
   return { fonts: data.fonts.length, images: data.images.length, presets: data.presets.length };
 }
 
-export function mountPresetsPanel(root, store, db, runtime, { toast, onImported, onBackupDone } = {}) {
+export function mountPresetsPanel(root, store, db, runtime, { toast, onImported, onBackupDone, openDrawer: ctxOpen } = {}) {
   let presets = [];
   let mode = null; // {kind: 'save'} | {kind: 'rename', id} | {kind: 'delete', id}
   const picker = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
@@ -118,13 +112,25 @@ export function mountPresetsPanel(root, store, db, runtime, { toast, onImported,
 
   async function runExport() {
     say(error, ''); say(status, '');
+    let file;
     try {
-      await exportBackup(db, Date.now());
-      say(status, 'Backup esportato');
-      onBackupDone?.();
-    } catch (e) {
-      if (e?.name !== 'AbortError') say(error, 'Esportazione non riuscita');
+      file = await prepareBackupFile(db, Date.now());
+    } catch {
+      say(error, 'Esportazione non riuscita');
+      return;
     }
+    const share = h('button', { className: 'key acc', style: 'width:100%;margin-top:8px' }, h('small', { textContent: `Backup pronto · ${(file.size / 1048576).toFixed(1)} MB` }), 'Salva in File');
+    share.addEventListener('click', () => {
+      const done = async () => { await markExported(db, Date.now()); share.remove(); say(status, 'Backup esportato'); onBackupDone?.(); };
+      if (navigator.canShare?.({ files: [file] })) {
+        navigator.share({ files: [file] }).then(done, (e) => { if (e?.name !== 'AbortError') say(error, 'Esportazione non riuscita'); });
+      } else {
+        say(error, 'Questo browser non può salvare il file: apri Tipo dall’icona sull’iPhone.');
+      }
+    });
+    status.after(share);
+    root.scrollIntoView({ block: 'nearest' });
+    ctxOpen?.();
   }
 
   async function refresh() {

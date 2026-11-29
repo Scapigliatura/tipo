@@ -1,6 +1,6 @@
 // Avvio di Tipo: avvisi, memoria persistente, service worker, interfaccia.
 import { checkEnvironment } from './calibration.js';
-import { openDb, getMeta, setMeta } from './db.js';
+import { openDb, getMeta, setMeta, getAll } from './db.js';
 import { needsBackupReminder } from './backup.js';
 import { readingDistances, contrastRatio, contrastGrade } from './readability.js';
 import { DIALS } from './dial-model.js';
@@ -9,6 +9,8 @@ import { readEnv, renderWarnings } from './ui/warnings.js';
 import { mountDial } from './ui/dial.js';
 import { mountDrawer } from './ui/drawer.js';
 import { mountPreview, drawRuler } from './ui/preview.js';
+import { createFontRuntime, mountFontsPanel } from './ui/fonts-panel.js';
+import { weightOptions } from './weights.js';
 
 const $ = (s) => document.querySelector(s);
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -59,9 +61,54 @@ export async function start() {
   dials.cap = mountDial($('#d-cap'), DIALS.cap, ...bind('capCm'));
   dials.trk = mountDial($('#d-trk'), DIALS.tracking, ...bind('tracking'));
   dials.lead = mountDial($('#d-lead'), DIALS.leading, ...bind('leading'));
-  dials.wght = mountDial($('#d-wght'), { min: 100, max: 900, step: 1, label: 'WGHT', unit: '', decimals: 0 }, ...bind('wght'));
-  dials.wght.setEnabled(false, 'Carica un font');
+  // Ghiera peso: asse variabile, oppure scorre tra i file della stessa famiglia.
+  let weightList = null; // [{weight, fontId}] in modalità lista
+  dials.wght = mountDial(
+    $('#d-wght'),
+    { min: 100, max: 900, step: 1, label: 'WGHT', unit: '', decimals: 0 },
+    () => {
+      const s = store.get();
+      if (weightList) return weightList.find((w) => w.fontId === s.fontId)?.weight ?? null;
+      return s.wght;
+    },
+    (v) => {
+      if (weightList) {
+        const hit = weightList.find((w) => w.weight === v);
+        if (hit) store.set({ fontId: hit.fontId, wght: null });
+      } else store.set({ wght: v });
+    },
+  );
   ctx.dials = dials;
+
+  // Font
+  const fontRecords = await getAll(db, 'fonts');
+  ctx.fonts = createFontRuntime(fontRecords);
+  await ctx.fonts.ready;
+  const configureWeight = () => {
+    const s = store.get();
+    const recs = ctx.fontsPanel.records();
+    const sel = recs.find((r) => r.id === s.fontId) || null;
+    const opt = weightOptions(sel, recs, ctx.fonts.infoById);
+    weightList = null;
+    if (opt.kind === 'variable') {
+      dials.wght.setConfig({ min: opt.min, max: opt.max, step: 10, label: 'WGHT', unit: '', decimals: 0 });
+      dials.wght.setEnabled(true);
+    } else if (opt.kind === 'list') {
+      weightList = opt.weights;
+      dials.wght.setConfig({ min: 1, max: 1000, step: 1, label: 'WGHT', unit: '', decimals: 0 }, { list: opt.weights.map((w) => w.weight) });
+      dials.wght.setEnabled(true);
+    } else {
+      dials.wght.setEnabled(false, sel ? opt.reason : 'Carica un font');
+    }
+  };
+  ctx.fontsPanel = mountFontsPanel($('#fonts-panel'), store, ctx.fonts, db, { onFontsChanged: configureWeight, toast });
+  await ctx.fontsPanel.refresh();
+  if (store.get().fontId && !ctx.fonts.familyFor(store.get().fontId)) store.set({ fontId: null, wght: null });
+  configureWeight();
+  let lastFontId = store.get().fontId;
+  store.subscribe((s) => {
+    if (s.fontId !== lastFontId) { lastFontId = s.fontId; configureWeight(); ctx.fontsPanel.render(); }
+  });
 
   // Testo, modalità, colori
   const text = $('#text');

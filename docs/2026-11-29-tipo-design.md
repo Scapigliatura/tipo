@@ -15,7 +15,7 @@ Strumento personale: gira solo sul suo iPhone 16, non va sull'App Store.
 1. Mostrare un testo libero, in un font caricato dall'utente, con **cap height esatta in centimetri** sullo schermo dell'iPhone 16.
 2. Regolare i parametri tipografici con **ghiere** ispirate alle ghiere fisiche delle fotocamere Fujifilm (riferimento esplicito dell'utente), raccolte in un **drawer** a scomparsa per lasciare all'anteprima quasi tutto lo schermo.
 3. Dare un **aiuto alla leggibilità**: per la cap height impostata, da quanti metri il testo si legge (intervallo "comoda" → "limite"), più il **contrasto** tra testo e sfondo.
-4. **Importare un'immagine** (es. un rendering dell'insegna) e portarla in scala reale indicando una misura nota.
+4. **Importare un'immagine** (es. un rendering dell'insegna), ritagliarne una riga e regolarne l'altezza reale in cm con una ghiera.
 5. **Salvare** combinazioni e poterle esportare/importare come backup.
 
 ## 3. Non obiettivi
@@ -115,7 +115,7 @@ Uso dichiarato dall'utente: immagini dalla **Galleria** (rendering o foto), da c
 
 ### 6.7 Salvataggi e backup
 
-- Una combinazione salvata ha un nome e contiene: tipo di contenuto, testo, riferimento al font, tutti i valori delle ghiere, colori; per le immagini, riferimento all'immagine e scala calibrata.
+- Una combinazione salvata ha un nome e contiene: tipo di contenuto, testo, riferimento al font, tutti i valori delle ghiere, colori; per le immagini, il riferimento al ritaglio (l'altezza è quella della ghiera Cap height).
 - Elenco delle combinazioni: apri, rinomina, elimina.
 - **Esporta**: un unico file (JSON) con combinazioni, **font e immagini inclusi**, condiviso tramite **Web Share API con file** (→ "Salva in File"), perché il download con `<a download>` non è affidabile nell'app installata. **Importa**: ripristina da quel file. Così perdere i dati dell'app (es. eliminando l'icona) non fa perdere nulla.
 - All'avvio si chiede la memoria persistente (`navigator.storage.persist()`).
@@ -177,7 +177,7 @@ Uso dichiarato dall'utente: immagini dalla **Galleria** (rendering o foto), da c
 - Struttura dei file e dei moduli JavaScript.
 - Schema dei dati in IndexedDB.
 - Fisica dello scorrimento delle ghiere (inerzia, soglie degli scatti), purché rispetti il principio in §6.4.
-- Dettagli dell'interazione di ritaglio e calibrazione dell'immagine (lente d'ingrandimento, spostamento dei punti).
+- Dettagli dell'interazione di ritaglio dell'immagine.
 - Composizione dei mockup, entro la direzione di §10bis.
 
 ## 10bis. Aspetto visivo

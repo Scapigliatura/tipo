@@ -56,7 +56,7 @@ Strumento personale: gira solo sul suo iPhone 16, non va sull'App Store.
 - **Controlli all'avvio e a ogni resize/rotazione**; se uno fallisce, mostrare un avviso persistente ("Misure non affidabili: …" con la causa):
   - `devicePixelRatio === 3` e dimensioni schermo 393 × 852 (in qualunque orientamento). Valori diversi indicano un altro dispositivo o lo "Zoom schermo" di iOS attivo.
   - Nessuno zoom pagina di Safari: `visualViewport.scale === 1` e larghezza del viewport coerente con la larghezza dello schermo.
-- **Righello di verifica**: una voce nel drawer mostra un righello da 0 a 10 cm (tacche ogni mm, numeri ogni cm) per controllare con un righello fisico.
+- **Righello di verifica**: una voce nel drawer mostra un righello **verticale** da 0 a 10 cm lungo il bordo sinistro, con lo zero all'inizio dell'area di anteprima (tacche ogni mm, numeri ogni cm), per controllare con un righello fisico.
 
 ### 6.2 Cap height esatta
 

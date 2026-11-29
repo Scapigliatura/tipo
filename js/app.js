@@ -12,6 +12,7 @@ import { mountPreview, drawRuler } from './ui/preview.js';
 import { createFontRuntime, mountFontsPanel } from './ui/fonts-panel.js';
 import { weightOptions } from './weights.js';
 import { createImageRuntime, mountImageFlow } from './ui/image-flow.js';
+import { mountPresetsPanel } from './ui/presets-panel.js';
 
 const $ = (s) => document.querySelector(s);
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -177,6 +178,24 @@ export async function start() {
   };
   store.subscribe(syncImage);
   await syncImage(store.get());
+
+  // Combinazioni e backup
+  ctx.presets = mountPresetsPanel($('#presets-panel'), store, db, ctx.fonts, {
+    toast,
+    onBackupDone: refreshWarnings,
+    async onImported() {
+      for (const r of await getAll(db, 'fonts')) {
+        if (!ctx.fonts.infoById.has(r.id)) await ctx.fonts.add(r).catch(() => {});
+      }
+      await ctx.fontsPanel.refresh();
+      configureWeight();
+      render();
+      await refreshWarnings();
+    },
+  });
+  await ctx.presets.refresh();
+  $('#save').addEventListener('click', () => ctx.presets.startSave());
+  ctx.onExport = () => ctx.presets.runExport();
 
   const onResize = () => { refreshWarnings(); render(); };
   for (const ev of ['resize', 'orientationchange']) addEventListener(ev, onResize);

@@ -28,7 +28,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 #sign.placeholder{font:18px/1.4 var(--mono);color:#9a9a9a}
 #crop{display:block;max-width:none;image-rendering:auto}
 #over{position:fixed;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + var(--handle) + 10px);font-size:11px;padding:4px 8px;
-  border-radius:4px;background:var(--ink);color:#fff;display:none;z-index:1}
+  border-radius:4px;background:var(--ink);color:#fff;display:none;z-index:2}
 #over.on{display:block}
 #ruler{position:fixed;left:0;top:0;width:72px;height:calc(100% - var(--handle) - var(--sb));display:none;pointer-events:none;z-index:1}
 #ruler.on{display:block}

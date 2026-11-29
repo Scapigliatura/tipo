@@ -11,6 +11,7 @@ import { mountDrawer } from './ui/drawer.js';
 import { mountPreview, drawRuler } from './ui/preview.js';
 import { createFontRuntime, mountFontsPanel } from './ui/fonts-panel.js';
 import { weightOptions } from './weights.js';
+import { createImageRuntime, mountImageFlow } from './ui/image-flow.js';
 
 const $ = (s) => document.querySelector(s);
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -159,6 +160,23 @@ export async function start() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => setMeta(db, 'current', store.get()).catch(() => {}), 300);
   });
+
+  // Immagini
+  ctx.images = createImageRuntime(db);
+  ctx.imageFlow = mountImageFlow($('#image-flow'), store, db, ctx.images, { toast });
+  $('#img-new').addEventListener('click', () => ctx.imageFlow.start());
+  $('#img-recrop').addEventListener('click', () => ctx.imageFlow.recrop());
+  $('#img-remeasure').addEventListener('click', () => ctx.imageFlow.remeasure());
+  let lastImageId = null;
+  const syncImage = async (s) => {
+    if (s.imageId === lastImageId) return;
+    lastImageId = s.imageId;
+    const ok = await ctx.images.ensure(s.imageId);
+    if (s.imageId && !ok) store.set({ imageId: null });
+    else render();
+  };
+  store.subscribe(syncImage);
+  await syncImage(store.get());
 
   const onResize = () => { refreshWarnings(); render(); };
   for (const ev of ['resize', 'orientationchange']) addEventListener(ev, onResize);

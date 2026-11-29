@@ -34,37 +34,36 @@
         <button aria-pressed="false" data-mode="image">Immagine</button>
       </div>
     </div>
-    <textarea id="text" aria-label="Testo dell'insegna" placeholder="Scrivi il testo dell'insegna"></textarea>
+    <textarea data-only="text" id="text" aria-label="Testo dell'insegna" placeholder="Scrivi il testo dell'insegna"></textarea>
     <div id="image-ctl" class="row" hidden>
       <button class="key" id="img-new" style="flex:1"><small>Immagine</small>Scegli dalla Galleria</button>
       <button class="key" id="img-recrop"><small>Rifai</small>Ritaglio</button>
-      <button class="key" id="img-remeasure"><small>Rifai</small>Misura</button>
     </div>
 
-    <div id="fonts-panel"></div>
+    <div id="fonts-panel" data-only="text"></div>
 
     <div id="dials">
-      <div class="dial" id="d-cap"><header><span class="lab">Cap height</span><button class="val"></button></header><canvas></canvas></div>
-      <div class="dial" id="d-wght"><header><span class="lab">Peso</span><button class="val"></button></header><canvas></canvas><p class="why" hidden></p></div>
-      <div class="dial" id="d-trk"><header><span class="lab">Spaziatura · millesimi di em</span><button class="val"></button></header><canvas></canvas></div>
-      <div class="dial" id="d-lead"><header><span class="lab">Interlinea · × cap height</span><button class="val"></button></header><canvas></canvas></div>
+      <div class="dial" id="d-cap"><header><span class="lab" id="cap-lab">Cap height</span><button class="val"></button></header><canvas></canvas></div>
+      <div class="dial" id="d-wght" data-only="text"><header><span class="lab">Peso</span><button class="val"></button></header><canvas></canvas><p class="why" hidden></p></div>
+      <div class="dial" id="d-trk" data-only="text"><header><span class="lab">Spaziatura · millesimi di em</span><button class="val"></button></header><canvas></canvas></div>
+      <div class="dial" id="d-lead" data-only="text"><header><span class="lab">Interlinea · × cap height</span><button class="val"></button></header><canvas></canvas></div>
     </div>
 
     <div class="readout">
       <div class="cell"><div class="lab">Leggibile da</div><div class="big" id="dist"></div><div class="note">Regole empiriche: verifica sul posto.</div></div>
-      <div class="cell"><div class="lab">Contrasto</div><div class="big" id="ctr"></div><div class="note" id="grade"></div></div>
+      <div class="cell" data-only="text"><div class="lab">Contrasto</div><div class="big" id="ctr"></div><div class="note" id="grade"></div></div>
     </div>
 
-    <div class="colors">
+    <div class="colors" data-only="text">
       <label class="sw"><input type="color" id="fg" aria-label="Colore testo"><input type="text" id="fgx" aria-label="Colore testo, esadecimale" autocomplete="off"></label>
       <label class="sw"><input type="color" id="bg" aria-label="Colore sfondo"><input type="text" id="bgx" aria-label="Colore sfondo, esadecimale" autocomplete="off"></label>
     </div>
-    <div class="grid3" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
+    <div class="grid3" data-only="text" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
       <button class="key" id="q-bw"><small>Rapido</small>Nero su bianco</button>
       <button class="key" id="q-wb"><small>Rapido</small>Bianco su nero</button>
     </div>
     <div class="grid3">
-      <button class="key" id="swap"><small>Colori</small>Inverti</button>
+      <button class="key" id="swap" data-only="text"><small>Colori</small>Inverti</button>
       <button class="key" id="rul"><small>Verifica</small>Righello</button>
       <button class="key acc" id="save"><small>Combinazione</small>Salva</button>
     </div>

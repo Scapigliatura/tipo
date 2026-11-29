@@ -1,6 +1,7 @@
 // Anteprima a grandezza reale (testo o riga d'immagine) e righello di verifica.
 import { PX_PER_CM } from '../calibration.js';
 import { typographyCss, previewContent } from '../state.js';
+import { imageCssSize } from '../image-scale.js';
 
 const NO_IMAGES = { urlFor: () => null, sizeFor: () => null };
 
@@ -24,8 +25,10 @@ export function mountPreview(el, store, fonts, images = NO_IMAGES) {
     document.body.style.background = s.bg;
     const content = previewContent(s);
     if (content.kind === 'image') {
-      const url = images.urlFor(content.imageId), size = images.sizeFor(content.imageId);
-      if (!url || !size) placeholder('Scegli un’immagine e misurala');
+      const url = images.urlFor(content.imageId);
+      const size = imageCssSize(images.sizeFor(content.imageId), s.capCm);
+      if (!url || !size) placeholder('Scegli un’immagine e ritaglia la riga');
+      else if (size.tooWide) placeholder('Ritaglio troppo largo: oltre 2 m a grandezza reale. Riduci l’altezza o ritaglia meno.');
       else {
         sign.hidden = true; img.hidden = false;
         if (img.src !== url) img.src = url;
@@ -33,7 +36,7 @@ export function mountPreview(el, store, fonts, images = NO_IMAGES) {
         img.style.height = `${size.h}px`;
       }
     } else if (content.kind === 'placeholder') {
-      placeholder(s.mode === 'image' ? 'Scegli un’immagine e misurala' : 'Scrivi un testo');
+      placeholder(s.mode === 'image' ? 'Scegli un’immagine e ritaglia la riga' : 'Scrivi un testo');
     } else {
       const m = fonts?.metricsFor(s.fontId, s.wght);
       const family = fonts?.familyFor(s.fontId);

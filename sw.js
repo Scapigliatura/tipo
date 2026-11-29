@@ -1,6 +1,6 @@
 // Cache offline di Tipo. Incrementare VERSION a ogni rilascio: il nuovo service worker
 // scarica tutti i file in una cache nuova e la sostituisce in blocco, così i moduli non si mescolano.
-const VERSION = 'tipo-v2';
+const VERSION = 'tipo-v3';
 const FILES = [
   './',
   './index.html',

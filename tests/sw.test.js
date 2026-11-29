@@ -41,5 +41,5 @@ test('file fuori cache: dalla rete, senza mescolarlo nella cache versionata', as
 
 test('la versione della cache è cambiata per questo rilascio', () => {
   const src = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(src, /const VERSION = 'tipo-v2'/);
+  assert.match(src, /const VERSION = 'tipo-v3'/);
 });

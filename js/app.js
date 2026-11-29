@@ -146,8 +146,12 @@ export async function start() {
   function render() {
     const s = store.get();
     for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(b.dataset.mode === s.mode));
-    text.hidden = s.mode !== 'text';
-    $('#image-ctl').hidden = s.mode !== 'image';
+    // In modalità Immagine restano solo i comandi che agiscono sul ritaglio.
+    const isImage = s.mode === 'image';
+    for (const n of document.querySelectorAll('[data-only=text]')) n.hidden = isImage;
+    $('#image-ctl').hidden = !isImage;
+    $('#cap-lab').textContent = isImage ? 'Altezza del ritaglio · cap height' : 'Cap height';
+    $('.readout').style.gridTemplateColumns = isImage ? '1fr' : '';
     $('#fg').value = s.fg.toLowerCase(); $('#fgx').value = s.fg;
     $('#bg').value = s.bg.toLowerCase(); $('#bgx').value = s.bg;
     const d = readingDistances(s.capCm);
@@ -158,7 +162,7 @@ export async function start() {
     dot.className = `grade ${g}`;
     $('#grade').replaceChildren(dot, document.createTextNode(g));
     $('#hcap').textContent = `CAP ${s.capCm.toFixed(1)} CM`;
-    $('#hfont').textContent = ctx.fonts?.labelFor?.(s.fontId) || 'Nessun font';
+    $('#hfont').textContent = s.mode === 'image' ? 'Immagine' : ctx.fonts?.labelFor?.(s.fontId) || 'Nessun font';
     for (const k of ['cap', 'trk', 'lead', 'wght']) dials[k].refresh();
     ctx.preview.refresh();
     drawRuler($('#ruler'), previewEl, ctx.ruler);
@@ -177,7 +181,6 @@ export async function start() {
   ctx.imageFlow = mountImageFlow($('#image-flow'), store, db, ctx.images, { toast });
   $('#img-new').addEventListener('click', () => ctx.imageFlow.start());
   $('#img-recrop').addEventListener('click', () => ctx.imageFlow.recrop());
-  $('#img-remeasure').addEventListener('click', () => ctx.imageFlow.remeasure());
   let lastImageId = null;
   const syncImage = async (s) => {
     if (s.imageId === lastImageId) return;

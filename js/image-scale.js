@@ -1,20 +1,11 @@
-// Scala reale di un ritaglio d'immagine a partire da una misura nota tra due punti.
+// Dimensione reale di un ritaglio d'immagine: la ghiera imposta l'altezza del ritaglio in cm
+// (ritagliando stretto attorno alle maiuscole, è la cap height); la larghezza segue le proporzioni.
 import { PX_PER_CM } from './calibration.js';
 
 export const MAX_SIDE_CM = 200;
-const MIN_POINT_DISTANCE_PX = 10;
 
-export function scaleFromPoints(p1, p2, cm) {
-  if (!Number.isFinite(cm) || cm <= 0) throw new Error('Misura non valida');
-  const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-  if (dist < MIN_POINT_DISTANCE_PX) throw new Error('Punti troppo vicini');
-  return (cm * PX_PER_CM) / dist;
-}
-
-export function realSizeCm(wPx, hPx, scale) {
-  return { wCm: (wPx * scale) / PX_PER_CM, hCm: (hPx * scale) / PX_PER_CM };
-}
-
-export function exceedsLimit({ wCm, hCm }) {
-  return wCm > MAX_SIDE_CM || hCm > MAX_SIDE_CM;
+export function imageCssSize(crop, heightCm) {
+  if (!crop || !(crop.w > 0) || !(crop.h > 0)) return null;
+  const widthCm = (heightCm * crop.w) / crop.h;
+  return { w: widthCm * PX_PER_CM, h: heightCm * PX_PER_CM, tooWide: widthCm > MAX_SIDE_CM + 1e-9 };
 }

@@ -103,13 +103,15 @@ Sempre visibile nel drawer, aggiornato a ogni modifica.
 
 ### 6.6 Immagine in scala
 
+*Aggiornato il 29/11/2026 su richiesta di Raffaele: niente misura con due punti, una sola ghiera.*
+
 Uso dichiarato dall'utente: immagini dalla **Galleria** (rendering o foto), da cui prende **una sola riga di testo alla volta**, mai l'immagine intera.
 
 1. L'utente importa un'immagine dalla Galleria (o da File).
-2. **Ritaglio**: seleziona una fascia rettangolare che contiene la riga da verificare (l'immagine si può ingrandire per precisione). Si conserva solo il ritaglio.
-3. **Calibrazione**: sul ritaglio tocca **due punti** (es. base e cima di una lettera) e inserisce la **misura reale in cm** di quel tratto (distanza in linea retta tra i due punti).
-4. Scala = `cm × PX_PER_CM / distanza_in_pixel_ritaglio`. Il ritaglio viene mostrato a grandezza reale, scorrevole col dito, come il testo. Ritaglio e calibrazione si possono rifare.
-5. Limite di sicurezza: se a grandezza reale il ritaglio supera 2 m di lato, si avvisa e si chiede un ritaglio più piccolo (protegge la memoria di Safari; con una riga di un'insegna interna non dovrebbe mai succedere).
+2. **Ritaglio**: seleziona una fascia rettangolare **stretta attorno alle maiuscole** della riga (l'immagine si può ingrandire per precisione). Si conserva solo il ritaglio.
+3. La **ghiera "Altezza del ritaglio"** imposta in cm l'altezza reale della fascia, che coincide con la cap height. La larghezza segue le proporzioni. Il ritaglio è mostrato a grandezza reale e scorre col dito come il testo.
+4. In modalità Immagine il drawer mostra solo: scelta immagine, rifai ritaglio, la ghiera, leggibilità, righello, salva e combinazioni. Font, peso, spaziatura, interlinea, colori e contrasto restano nella modalità Testo.
+5. Limite di sicurezza: oltre 2 m di larghezza a grandezza reale l'anteprima lo segnala; ritagli oltre 16 megapixel vengono rifiutati (limite dei canvas di iOS).
 
 ### 6.7 Salvataggi e backup
 
@@ -144,7 +146,8 @@ Uso dichiarato dall'utente: immagini dalla **Galleria** (rendering o foto), da c
 - Font caricati dall'utente.
 - Tutti i parametri: peso, spaziatura, interlinea, colore testo e sfondo.
 - Aiuto alla leggibilità sì; modalità distanza no.
-- Immagine dalla Galleria, da cui si prende una riga alla volta, portata in scala toccando due punti e inserendo la misura.
+- Immagine dalla Galleria, da cui si prende una riga alla volta; la sua altezza reale (= cap height) si regola con una sola ghiera in cm.
+- Righello verticale; solo accento arancio; nessun feedback aptico.
 - Interfaccia proposta da me, ispirata a Nothing e Teenage Engineering.
 - Salvataggio delle combinazioni.
 - Ghiere ispirate alla Fujifilm, dentro un drawer; nessun feedback aptico.
@@ -158,7 +161,9 @@ Uso dichiarato dall'utente: immagini dalla **Galleria** (rendering o foto), da c
 - Contrasto WCAG con soglie 3 e 4,5.
 - Regole di leggibilità 1"/10' e 1"/30'.
 - Testo **o** immagine, non sovrapposti.
-- Ritaglio della riga prima della calibrazione; limite di 2 m di lato a grandezza reale.
+- La ghiera Cap height è condivisa tra Testo e Immagine.
+- Avviso se il testo contiene caratteri assenti dal font (verrebbero mostrati con un font di sistema, a una dimensione sbagliata).
+- Colori rapidi "Nero su bianco" e "Bianco su nero"; promemoria backup rimandabile.
 - Direzione visiva in §10bis e mockup HTML da provare sull'iPhone prima dell'interfaccia definitiva.
 - Entrambi gli orientamenti.
 - Formati font: .otf, .ttf, .woff, .woff2.

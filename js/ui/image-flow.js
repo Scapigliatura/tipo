@@ -1,18 +1,17 @@
-// Immagine in scala: scelta dalla Galleria, ritaglio della riga, misura con due punti.
-import { scaleFromPoints, realSizeCm, exceedsLimit } from '../image-scale.js';
+// Immagine in scala: scelta dalla Galleria e ritaglio della riga. L'altezza reale si regola con la ghiera.
 import { put, get, markChanged, newId } from '../db.js';
 
-const MSG_TOO_BIG = 'Ritaglio troppo grande: oltre 2 m a grandezza reale. Scegli una porzione più piccola.';
+const MAX_CANVAS_PX = 16_000_000; // limite dei canvas di iOS
 
-/* Immagini salvate → URL e dimensioni CSS per l'anteprima */
+/* Immagini salvate → URL e dimensioni in pixel del ritaglio */
 export function createImageRuntime(db) {
   const cache = new Map(); // id → {url, w, h}
   async function ensure(id) {
     if (!id) return null;
     if (cache.has(id)) return cache.get(id);
     const rec = await get(db, 'images', id);
-    if (!rec || !rec.scale) return null;
-    const entry = { url: URL.createObjectURL(rec.blob), w: rec.crop.w * rec.scale, h: rec.crop.h * rec.scale };
+    if (!rec) return null;
+    const entry = { url: URL.createObjectURL(rec.blob), w: rec.crop.w, h: rec.crop.h };
     cache.set(id, entry);
     return entry;
   }
@@ -110,7 +109,7 @@ export function mountImageFlow(root, store, db, images, { toast, onSaved } = {})
     const cancel = h('button', { className: 'key', textContent: 'Annulla' });
     const ok = h('button', { className: 'key acc', textContent: 'Usa questo ritaglio' });
     const bar = h('div', { className: 'flowbar' }, cancel, h('span', { style: 'flex:1' }), ok);
-    const { stage } = screen('Ritaglia la riga', 'Trascina i quattro angoli attorno alla riga da verificare. Due dita per ingrandire.', bar);
+    const { stage } = screen('Ritaglia la riga', 'Trascina i quattro angoli stretti attorno alle maiuscole della riga: l\u2019altezza del ritaglio sarà la cap height. Due dita per ingrandire.', bar);
     const pic = h('img', { src: original.url, alt: '' });
     const rect = h('div', { className: 'rect' });
     const handles = [0, 1, 2, 3].map(() => h('div', { className: 'h' }));
@@ -137,68 +136,15 @@ export function mountImageFlow(root, store, db, images, { toast, onSaved } = {})
     ok.addEventListener('click', async () => {
       const w = Math.round(r.w), hh = Math.round(r.h);
       if (w < 10 || hh < 10) { toast?.('Ritaglio troppo piccolo'); return; }
+      if (w * hh > MAX_CANVAS_PX) { toast?.('Ritaglio troppo grande: scegli una porzione più piccola'); return; }
       const c = document.createElement('canvas');
       c.width = w; c.height = hh;
       c.getContext('2d').drawImage(img, Math.round(r.x), Math.round(r.y), w, hh, 0, 0, w, hh);
       const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
       const id = newId();
-      await put(db, 'images', { id, blob, type: 'image/png', crop: { x: Math.round(r.x), y: Math.round(r.y), w, h: hh }, scale: null, addedAt: Date.now() });
-      measureStep(id);
-    });
-  }
-
-  async function measureStep(id) {
-    const rec = await get(db, 'images', id);
-    if (!rec) return;
-    const url = URL.createObjectURL(rec.blob);
-    const W = rec.crop.w, H = rec.crop.h;
-    const pA = { x: W * 0.2, y: H * 0.15 }, pB = { x: W * 0.2, y: H * 0.85 };
-    const cm = h('input', { className: 'field', inputMode: 'decimal', placeholder: 'Misura in cm', ariaLabel: 'Misura reale in centimetri' });
-    const back = h('button', { className: 'key', textContent: 'Indietro' });
-    const ok = h('button', { className: 'key acc', textContent: 'Applica misura' });
-    const bar = h('div', { className: 'flowbar' }, back, cm, ok);
-    const { stage, err } = screen('Misura un tratto noto', 'Metti i due punti agli estremi di un tratto di cui conosci la misura (per esempio base e cima di una lettera), poi scrivi quanto è lungo.', bar);
-    const pic = h('img', { src: url, alt: '' });
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    const line = document.createElementNS(ns, 'line');
-    line.setAttribute('stroke', '#ff5a1f'); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-dasharray', '4 4');
-    svg.append(line);
-    const dots = [h('div', { className: 'pt' }), h('div', { className: 'pt' })];
-    stage.append(pic, svg, ...dots);
-    const pts = [pA, pB];
-    const st = makeStage(stage, pic, W, H, {
-      grab(p) {
-        const i = pts.findIndex((q) => { const c = st.toScreen(q); return Math.hypot(c.x - p.x, c.y - p.y) < 30; });
-        return i < 0 ? null : (q) => { pts[i].x = Math.max(0, Math.min(W, q.x)); pts[i].y = Math.max(0, Math.min(H, q.y)); };
-      },
-      redraw() {
-        const a = st.toScreen(pts[0]), b = st.toScreen(pts[1]);
-        dots[0].style.left = `${a.x}px`; dots[0].style.top = `${a.y}px`;
-        dots[1].style.left = `${b.x}px`; dots[1].style.top = `${b.y}px`;
-        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y); line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
-      },
-    });
-    requestAnimationFrame(st.fit);
-    back.addEventListener('click', () => { URL.revokeObjectURL(url); if (original) cropStep(); else close(); });
-    ok.addEventListener('click', async () => {
-      err.hidden = true;
-      let scale;
-      try {
-        scale = scaleFromPoints(pts[0], pts[1], parseFloat(cm.value.replace(',', '.')));
-      } catch (e) {
-        err.textContent = e.message; err.hidden = false; return;
-      }
-      if (exceedsLimit(realSizeCm(W, H, scale))) {
-        err.textContent = MSG_TOO_BIG; err.hidden = false;
-        if (original) setTimeout(cropStep, 1600);
-        return;
-      }
-      await put(db, 'images', { ...rec, scale });
+      await put(db, 'images', { id, blob, type: 'image/png', crop: { x: Math.round(r.x), y: Math.round(r.y), w, h: hh }, addedAt: Date.now() });
       await markChanged(db, Date.now());
-      images.forget(id);
       await images.ensure(id);
-      URL.revokeObjectURL(url);
       close();
       store.set({ mode: 'image', imageId: id });
       onSaved?.(id);
@@ -208,6 +154,5 @@ export function mountImageFlow(root, store, db, images, { toast, onSaved } = {})
   return {
     start: () => picker.click(),
     recrop: () => (original ? cropStep() : picker.click()),
-    remeasure: () => { const id = store.get().imageId; if (id) measureStep(id); else picker.click(); },
   };
 }

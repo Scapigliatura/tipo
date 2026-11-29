@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tipo — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@600;800&family=Inter:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: strumento di misura, asciutto e preciso, da banco di lavoro.
+   IDEA: un sintetizzatore portatile con ghiere a rullo da fotocamera, che misura lettere.
+   PICTURE: l'anteprima a grandezza reale è il quadro; il drawer è il pannello comandi.
+   COLOUR and TYPE: alluminio chiaro, inchiostro nero, un accento (arancio o rosso); Doto per i valori, JetBrains Mono per le etichette.
+   LAYOUT: anteprima a tutto schermo; drawer dal basso con moduli impilati su griglia. */
+:root{
+  color-scheme:light;
+  --alu:#e3e3df; --alu-2:#d4d4cf; --key:#f7f7f4; --ink:#111214; --mute:#6b6c6f; --hair:#bdbdb7;
+  --acc:#ff5a1f; --acc-ink:#fff;
+  --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px);
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; --dot:"Doto","JetBrains Mono",monospace;
+}
+:root[data-accent=b]{--acc:#d7191f}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg-sign,#fff)}
+body{font:14px/1.4 var(--mono);color:var(--ink);touch-action:manipulation}
+button,input,textarea{font:inherit;color:inherit}
+
+/* Anteprima */
+#preview{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;
+  padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 44px)}
+#sign{font-family:"Inter",sans-serif;white-space:pre-wrap;word-break:keep-all;overflow-wrap:normal;
+  font-synthesis:none;font-optical-sizing:none;margin:0;width:max-content;max-width:100%}
+#sign.wide{max-width:none}
+#over{position:fixed;left:12px;bottom:calc(var(--sb) + 46px);font-size:11px;padding:4px 8px;border-radius:4px;
+  background:var(--ink);color:#fff;display:none}
+#over.on{display:block}
+#ruler{position:fixed;left:0;right:0;top:calc(var(--st) + 52px);height:64px;display:none;pointer-events:none}
+#ruler.on{display:block}
+
+/* Maniglia sempre visibile, fuori dall'anteprima utile */
+#handle{position:fixed;left:0;right:0;bottom:0;height:calc(36px + var(--sb));padding-bottom:var(--sb);
+  display:flex;align-items:center;justify-content:center;gap:10px;border:0;background:var(--alu);
+  border-top:1px solid var(--hair);font-size:12px;letter-spacing:.02em;cursor:pointer;z-index:2}
+#handle i{width:36px;height:4px;border-radius:2px;background:var(--ink);opacity:.35}
+#handle b{font-weight:600}
+
+/* Drawer */
+#drawer{position:fixed;left:0;right:0;bottom:0;max-height:78%;z-index:3;background:var(--alu);
+  border-radius:18px 18px 0 0;box-shadow:0 -1px 0 var(--hair),0 -18px 40px rgba(0,0,0,.18);
+  transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+#drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+.grip{height:28px;display:grid;place-items:center;cursor:grab;flex:none;touch-action:none}
+.grip i{width:44px;height:5px;border-radius:3px;background:var(--ink);opacity:.3}
+.scroll{overflow:auto;padding:0 14px calc(var(--sb) + 16px);overscroll-behavior:contain}
+
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.seg{display:flex;background:var(--alu-2);border-radius:10px;padding:3px;flex:1}
+.seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:8px;font-size:12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--key);box-shadow:0 1px 0 var(--hair)}
+.key{border:0;background:var(--key);border-radius:10px;padding:10px 12px;font-size:12px;min-height:44px;
+  box-shadow:0 1px 0 var(--hair),inset 0 -2px 0 rgba(0,0,0,.06);cursor:pointer;text-align:left}
+.key:active{transform:translateY(1px)}
+.key.acc{background:var(--acc);color:var(--acc-ink)}
+.key small{display:block;color:var(--mute);font-size:10px}
+.key.acc small{color:inherit;opacity:.8}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+textarea{width:100%;font-size:16px;font-family:"Inter",sans-serif;border:0;border-radius:10px;background:var(--key);
+  padding:10px 12px;resize:none;height:64px;box-shadow:inset 0 1px 0 var(--hair);margin-bottom:12px}
+
+/* Ghiere */
+.dial{background:var(--key);border-radius:12px;padding:10px 12px 6px;margin-bottom:8px;box-shadow:0 1px 0 var(--hair)}
+.dial.off{opacity:.45}
+.dial header{display:flex;align-items:baseline;justify-content:space-between}
+.dial .lab{font-size:11px;color:var(--mute)}
+.dial .val{font-family:var(--dot);font-weight:800;font-size:30px;line-height:1;border:0;background:none;padding:0;cursor:text;
+  font-variant-numeric:tabular-nums}
+.dial .val small{font-family:var(--mono);font-weight:600;font-size:12px;margin-left:4px}
+.dial canvas{display:block;width:100%;height:38px;touch-action:none;cursor:ew-resize;margin-top:4px}
+.dial input{width:6ch;font-size:16px;border:1px solid var(--ink);border-radius:6px;padding:2px 6px;background:#fff}
+
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.cell{background:var(--alu-2);border-radius:10px;padding:10px 12px}
+.cell .lab{font-size:10px;color:var(--mute)}
+.cell .big{font-family:var(--dot);font-weight:800;font-size:22px;line-height:1.1}
+.cell .note{font-size:10px;color:var(--mute)}
+.grade{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--ink)}
+.grade.buono{background:#1f9d55}.grade.sufficiente{background:#e0a100}.grade.scarso{background:var(--acc)}
+
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sw{display:flex;align-items:center;gap:8px}
+.sw input[type=color]{width:44px;height:44px;border:0;padding:0;border-radius:10px;background:none}
+.sw input[type=text]{width:100%;font-size:16px;border:0;border-radius:8px;background:var(--key);padding:8px;box-shadow:inset 0 1px 0 var(--hair)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 52px);transform:translateX(-50%);background:var(--ink);color:#fff;
+  font-size:12px;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:5;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.mock{font-size:10px;color:var(--mute);text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="preview"><p id="sign"></p></div>
+<div id="over">Non entra tutto nello schermo</div>
+<canvas id="ruler" aria-hidden="true"></canvas>
+
+<button id="handle" aria-controls="drawer" aria-expanded="false"><i></i><b id="hcap">CAP 1.5 CM</b><span id="hfont">Inter</span></button>
+
+<section id="drawer" aria-label="Comandi">
+  <div class="grip" id="grip"><i></i></div>
+  <div class="scroll">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Contenuto">
+        <button aria-pressed="true" data-mode="text">Testo</button>
+        <button aria-pressed="false" data-mode="image">Immagine</button>
+      </div>
+      <button class="key" id="accent" title="Cambia colore d'accento"><small>Accento</small><span id="acclab">A</span></button>
+    </div>
+    <textarea id="text" aria-label="Testo dell'insegna">SALDI
+−30%</textarea>
+    <div class="row">
+      <button class="key" style="flex:1" id="font"><small>Font</small>Inter · variabile 100–900</button>
+    </div>
+
+    <div class="dial" id="d-cap"><header><span class="lab">Cap height</span><button class="val"></button></header><canvas></canvas></div>
+    <div class="dial" id="d-wght"><header><span class="lab">Peso</span><button class="val"></button></header><canvas></canvas></div>
+    <div class="dial" id="d-trk"><header><span class="lab">Spaziatura · millesimi di em</span><button class="val"></button></header><canvas></canvas></div>
+    <div class="dial" id="d-lead"><header><span class="lab">Interlinea · × cap height</span><button class="val"></button></header><canvas></canvas></div>
+
+    <div class="readout">
+      <div class="cell"><div class="lab">Leggibile da</div><div class="big" id="dist"></div><div class="note">Regole empiriche: verifica sul posto.</div></div>
+      <div class="cell"><div class="lab">Contrasto</div><div class="big" id="ctr"></div><div class="note" id="grade"></div></div>
+    </div>
+
+    <div class="colors">
+      <label class="sw"><input type="color" id="fg" value="#000000" aria-label="Colore testo"><input type="text" id="fgx" value="#000000" aria-label="Testo, esadecimale"></label>
+      <label class="sw"><input type="color" id="bg" value="#ffffff" aria-label="Colore sfondo"><input type="text" id="bgx" value="#FFFFFF" aria-label="Sfondo, esadecimale"></label>
+    </div>
+    <div class="grid3">
+      <button class="key" id="swap"><small>Colori</small>Inverti</button>
+      <button class="key" id="rul"><small>Verifica</small>Righello</button>
+      <button class="key acc" id="save"><small>Combinazione</small>Salva</button>
+    </div>
+    <p class="mock">Mockup: dati finti, font Inter. Le misure qui sono indicative.</p>
+  </div>
+</section>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const PX_PER_CM = 460 / 2.54 / 3;
+const INTER_CAP = 1490 / 2048; // cap height di Inter in em
+const S = { capCm: 1.5, wght: 700, trk: 0, lead: 1.2, fg: '#000000', bg: '#FFFFFF', ruler: false };
+Object.defineProperty(S, 'cap', { get() { return this.capCm; }, set(v) { this.capCm = v; } });
+const CFG = {
+  cap: { min: .5, max: 20, step: .1, dec: 1, unit: 'CM', label: 'CAP' },
+  wght: { min: 100, max: 900, step: 10, dec: 0, unit: '', label: 'WGHT' },
+  trk: { min: -100, max: 300, step: 5, dec: 0, unit: '', label: 'TRK', signed: true },
+  lead: { min: 1, max: 4, step: .1, dec: 1, unit: '×', label: 'LEAD' },
+};
+const $ = (s) => document.querySelector(s);
+const snap = (v, c) => Number(Math.min(c.max, Math.max(c.min, c.min + Math.round((v - c.min) / c.step) * c.step)).toFixed(c.dec));
+const fmt = (v, c) => (c.signed && v > 0 ? '+' : '') + v.toFixed(c.dec);
+
+function lum(h) { const n = parseInt(h.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2]; }
+function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+
+const sign = $('#sign'), preview = $('#preview');
+function render() {
+  const capPx = S.capCm * PX_PER_CM;
+  Object.assign(sign.style, {
+    fontSize: capPx / INTER_CAP + 'px', fontVariationSettings: `'wght' ${S.wght}`, fontWeight: S.wght,
+    letterSpacing: S.trk / 1000 + 'em', lineHeight: S.lead * capPx + 'px', color: S.fg,
+  });
+  document.documentElement.style.setProperty('--bg-sign', S.bg);
+  preview.style.background = S.bg;
+  sign.textContent = $('#text').value.trim() ? $('#text').value : '';
+  if (!sign.textContent) { sign.textContent = 'Scrivi un testo'; sign.style.color = '#9a9a9a'; sign.style.fontSize = '18px'; sign.style.lineHeight = '1.4'; }
+  $('#hcap').textContent = `CAP ${fmt(S.capCm, CFG.cap)} CM`;
+  const r = contrast(S.fg, S.bg), g = r >= 4.5 ? 'buono' : r >= 3 ? 'sufficiente' : 'scarso';
+  $('#dist').textContent = `${(S.capCm * 1.2).toFixed(1)}–${(S.capCm * 3.6).toFixed(1)} M`;
+  $('#ctr').textContent = r.toFixed(1) + ':1';
+  $('#grade').innerHTML = `<span class="grade ${g}"></span>${g}`;
+  requestAnimationFrame(() => {
+    const over = preview.scrollWidth > preview.clientWidth + 1 || preview.scrollHeight > preview.clientHeight + 1;
+    $('#over').classList.toggle('on', over);
+  });
+  drawRuler();
+}
+
+/* Ghiera a rullo: trascina a sinistra per aumentare. Uno scatto ogni 12 px. */
+function dial(id, key) {
+  const el = $(id), c = el.querySelector('canvas'), btn = el.querySelector('.val'), cfg = CFG[key], PX = 12;
+  const showVal = () => { btn.innerHTML = `${fmt(S[key], cfg)}<small>${cfg.unit}</small>`; };
+  function draw() {
+    const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    const x = c.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, W, H);
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
+    const n0 = Math.round((S[key] - cfg.min) / cfg.step), half = Math.ceil(W / 2 / PX) + 1;
+    x.font = '600 9px "JetBrains Mono", monospace'; x.textAlign = 'center'; x.fillStyle = ink;
+    for (let k = -half; k <= half; k++) {
+      const n = n0 + k, v = cfg.min + n * cfg.step;
+      if (v < cfg.min - 1e-9 || v > cfg.max + 1e-9) continue;
+      const px = W / 2 + k * PX, major = n % 10 === 0, mid = n % 5 === 0;
+      const h = major ? 16 : mid ? 11 : 7;
+      x.globalAlpha = Math.max(.15, 1 - Math.abs(k) / half);
+      x.fillRect(Math.round(px) - .5, 4, major ? 1.5 : 1, h);
+      if (major) x.fillText(v.toFixed(cfg.dec), px, 34);
+    }
+    x.globalAlpha = 1; x.fillStyle = acc;
+    x.beginPath(); x.moveTo(W / 2 - 5, 0); x.lineTo(W / 2 + 5, 0); x.lineTo(W / 2, 6); x.fill();
+    x.fillRect(W / 2 - 1, 0, 2, 24);
+  }
+  let x0 = null, v0 = 0;
+  c.addEventListener('pointerdown', (e) => { x0 = e.clientX; v0 = S[key]; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', (e) => {
+    if (x0 == null) return;
+    const v = snap(v0 + Math.round(-(e.clientX - x0) / PX) * cfg.step, cfg);
+    if (v !== S[key]) { S[key] = v; showVal(); draw(); render(); }
+  });
+  const end = () => { x0 = null; };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  btn.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.inputMode = 'decimal'; inp.value = fmt(S[key], cfg).replace('+', ''); btn.replaceWith(inp); inp.focus(); inp.select();
+    const ok = () => { const v = parseFloat(inp.value.replace(',', '.')); if (Number.isFinite(v)) S[key] = snap(v, cfg); inp.replaceWith(btn); showVal(); draw(); render(); };
+    inp.addEventListener('blur', ok); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
+  });
+  showVal(); draw();
+  return draw;
+}
+const draws = [dial('#d-cap', 'cap'), dial('#d-wght', 'wght'), dial('#d-trk', 'trk'), dial('#d-lead', 'lead')];
+
+/* Righello di verifica 0–10 cm */
+function drawRuler() {
+  const c = $('#ruler'); c.classList.toggle('on', S.ruler); if (!S.ruler) return;
+  const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  c.width = W * dpr; c.height = H * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr);
+  x.fillStyle = 'rgba(247,247,244,.94)'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#111214'; x.font = '600 10px "JetBrains Mono", monospace'; x.textAlign = 'center';
+  for (let mm = 0; mm <= 100; mm++) {
+    const px = 10 + (mm / 10) * PX_PER_CM; if (px > W) break;
+    const h = mm % 10 === 0 ? 26 : mm % 5 === 0 ? 18 : 10;
+    x.fillRect(Math.round(px), 0, 1, h);
+    if (mm % 10 === 0) x.fillText(mm / 10, px, 40);
+  }
+  x.textAlign = 'left'; x.fillText('cm', 10, 56);
+}
+
+/* Drawer */
+const drawer = $('#drawer'), handle = $('#handle');
+function setOpen(o) { drawer.classList.toggle('open', o); handle.setAttribute('aria-expanded', o); if (o) requestAnimationFrame(() => draws.forEach((d) => d())); }
+handle.addEventListener('click', () => setOpen(true));
+let gy = null;
+$('#grip').addEventListener('pointerdown', (e) => { gy = e.clientY; e.target.setPointerCapture(e.pointerId); });
+$('#grip').addEventListener('pointerup', (e) => { if (gy != null && (e.clientY - gy > 30 || Math.abs(e.clientY - gy) < 5)) setOpen(false); gy = null; });
+preview.addEventListener('click', () => setOpen(false));
+
+/* Controlli */
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1600); };
+$('#text').addEventListener('input', render);
+for (const b of document.querySelectorAll('.seg button')) b.addEventListener('click', () => {
+  if (b.dataset.mode === 'image') { toast('Nel mockup l’immagine non è attiva'); return; }
+});
+$('#accent').addEventListener('click', () => {
+  const r = document.documentElement, b = r.dataset.accent === 'b';
+  if (b) delete r.dataset.accent; else r.dataset.accent = 'b';
+  $('#acclab').textContent = b ? 'A' : 'B'; draws.forEach((d) => d());
+});
+const hexOk = (v) => /^#[0-9a-f]{6}$/i.test(v);
+function bindColor(key, pick, hex) {
+  pick.addEventListener('input', () => { S[key] = pick.value.toUpperCase(); hex.value = S[key]; render(); });
+  hex.addEventListener('change', () => { if (hexOk(hex.value)) { S[key] = hex.value.toUpperCase(); pick.value = S[key]; render(); } else { hex.value = S[key]; toast('Colore non valido'); } });
+}
+bindColor('fg', $('#fg'), $('#fgx')); bindColor('bg', $('#bg'), $('#bgx'));
+$('#swap').addEventListener('click', () => { [S.fg, S.bg] = [S.bg, S.fg]; $('#fg').value = S.fg; $('#fgx').value = S.fg; $('#bg').value = S.bg; $('#bgx').value = S.bg; render(); });
+$('#rul').addEventListener('click', () => { S.ruler = !S.ruler; setOpen(false); render(); });
+$('#save').addEventListener('click', () => toast('Salvato come «Combinazione 1» (finto)'));
+$('#font').addEventListener('click', () => toast('Nel mockup c’è solo Inter'));
+addEventListener('resize', () => { render(); draws.forEach((d) => d()); });
+document.fonts.ready.then(() => { render(); draws.forEach((d) => d()); });
+render();
+if (location.hash === '#open') setOpen(true);
+}
+</script>
+</body>
+</html>

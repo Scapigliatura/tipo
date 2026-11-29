@@ -1,0 +1,15 @@
+{
+  "name": "Tipo",
+  "short_name": "Tipo",
+  "description": "Testo a grandezza reale per verificare la leggibilità delle insegne.",
+  "lang": "it",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#E3E3DF",
+  "theme_color": "#E3E3DF",
+  "icons": [
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

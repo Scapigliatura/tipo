@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tipo">
+<meta name="theme-color" content="#E3E3DF">
+<title>Tipo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="preview" aria-label="Anteprima a grandezza reale">
+  <p id="sign"></p>
+  <img id="crop" alt="Riga dell'immagine a grandezza reale" hidden>
+</main>
+<div id="over" role="status">Non entra tutto nello schermo</div>
+<canvas id="ruler" aria-hidden="true"></canvas>
+<div id="warnings" aria-live="polite"></div>
+
+<button id="handle" aria-controls="drawer" aria-expanded="false"><i></i><b id="hcap">CAP 2.5 CM</b><span id="hfont">Nessun font</span></button>
+
+<section id="drawer" aria-label="Comandi">
+  <div class="grip" id="grip"><i></i></div>
+  <div class="scroll">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Contenuto">
+        <button aria-pressed="true" data-mode="text">Testo</button>
+        <button aria-pressed="false" data-mode="image">Immagine</button>
+      </div>
+    </div>
+    <textarea id="text" aria-label="Testo dell'insegna" placeholder="Scrivi il testo dell'insegna"></textarea>
+    <div id="image-ctl" class="row" hidden>
+      <button class="key" id="img-new" style="flex:1"><small>Immagine</small>Scegli dalla Galleria</button>
+      <button class="key" id="img-recrop"><small>Rifai</small>Ritaglio</button>
+      <button class="key" id="img-remeasure"><small>Rifai</small>Misura</button>
+    </div>
+
+    <div id="fonts-panel"></div>
+
+    <div id="dials">
+      <div class="dial" id="d-cap"><header><span class="lab">Cap height</span><button class="val"></button></header><canvas></canvas></div>
+      <div class="dial" id="d-wght"><header><span class="lab">Peso</span><button class="val"></button></header><canvas></canvas><p class="why" hidden></p></div>
+      <div class="dial" id="d-trk"><header><span class="lab">Spaziatura · millesimi di em</span><button class="val"></button></header><canvas></canvas></div>
+      <div class="dial" id="d-lead"><header><span class="lab">Interlinea · × cap height</span><button class="val"></button></header><canvas></canvas></div>
+    </div>
+
+    <div class="readout">
+      <div class="cell"><div class="lab">Leggibile da</div><div class="big" id="dist"></div><div class="note">Regole empiriche: verifica sul posto.</div></div>
+      <div class="cell"><div class="lab">Contrasto</div><div class="big" id="ctr"></div><div class="note" id="grade"></div></div>
+    </div>
+
+    <div class="colors">
+      <label class="sw"><input type="color" id="fg" aria-label="Colore testo"><input type="text" id="fgx" aria-label="Colore testo, esadecimale" autocomplete="off"></label>
+      <label class="sw"><input type="color" id="bg" aria-label="Colore sfondo"><input type="text" id="bgx" aria-label="Colore sfondo, esadecimale" autocomplete="off"></label>
+    </div>
+    <div class="grid3">
+      <button class="key" id="swap"><small>Colori</small>Inverti</button>
+      <button class="key" id="rul"><small>Verifica</small>Righello</button>
+      <button class="key acc" id="save"><small>Combinazione</small>Salva</button>
+    </div>
+
+    <div id="presets-panel"></div>
+  </div>
+</section>
+
+<section id="image-flow" hidden aria-label="Immagine"></section>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import { start } from './js/app.js';
+start();
+</script>
+</body>
+</html>
